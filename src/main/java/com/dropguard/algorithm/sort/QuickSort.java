@@ -2,8 +2,17 @@ package com.dropguard.algorithm.sort;
 
 import java.util.Random;
 
+/**
+ * Single-threaded QuickSort implementation using Dual-Way Partitioning.
+ * <p>
+ * Design choices:
+ * 1. Left-closed, Right-open intervals for standard compliance.
+ * 2. Randomized Pivot placed at Head (l) to guarantee partition invariant.
+ * 3. Dual-Way scanning to handle duplicate elements efficiently (avoiding O(N^2) on all-equal arrays).
+ */
 class QuickSort implements Sorter {
-    private static final int INSERTION_THRESHOLD = 60;
+
+    private static final int INSERTION_THRESHOLD = 47;
     private final Random random = new Random();
 
     @Override
@@ -13,33 +22,34 @@ class QuickSort implements Sorter {
     }
 
     private void quickSort(int[] nums, int l, int r) {
-        if (r - l < INSERTION_THRESHOLD) {
+        if (r - l <= INSERTION_THRESHOLD) {
             insertionSort(nums, l, r);
             return;
         }
-        int pivot = partition(nums, l, r); // 返回左侧闭区间的最后一个元素
-        quickSort(nums, l, pivot + 1); // 左半边 <= pivot
-        quickSort(nums, pivot + 1, r); // 右半边 > pivot
-    }
+        // last index in the left half
+        int j = partition(nums, l, r);
 
-    private void insertionSort(int[] nums, int l, int r) {
-        for (int i = l + 1; i < r; i++) {
-            int key = nums[i], j = i;
-            while (j > l && nums[j - 1] > key) {
-                nums[j] = nums[j - 1];
-                j--;
-            }
-            nums[j] = key;
-        }
+        quickSort(nums, l, j);
+        quickSort(nums, j + 1, r);
     }
 
     private int partition(int[] nums, int l, int r) {
-        int pivot = l + random.nextInt(r - l);
-        int pivotVal = nums[pivot];
-        int i = l, j = r - 1;
+        // Random Selection: Avoid worst-case on sorted arrays
+        int pivotIdx = l + random.nextInt(r - l);
+        // Pivot Value
+        int pivot = nums[pivotIdx];
+        // Move to Head
+        swap(nums, l, pivotIdx);
+        // l is the pivot
+        int i = l + 1;
+        int j = r - 1;
         while (true) {
-            while (nums[i] < pivotVal) i++;
-            while (nums[j] > pivotVal) j--;
+            while (i <= j && nums[i] < pivot) {
+                i++;
+            }
+            while (i <= j && nums[j] > pivot) {
+                j--;
+            }
             if (i >= j) {
                 break;
             }
@@ -47,7 +57,21 @@ class QuickSort implements Sorter {
             i++;
             j--;
         }
+        // j stopped at a value <= pivot.
+        swap(nums, l, j);
         return j;
+    }
+
+    private void insertionSort(int[] nums, int l, int r) {
+        for (int i = l + 1; i < r; i++) {
+            int key = nums[i];
+            int j = i;
+            while (j > l && nums[j - 1] > key) {
+                nums[j] = nums[j - 1];
+                j--;
+            }
+            nums[j] = key;
+        }
     }
 
     private void swap(int[] nums, int i, int j) {
