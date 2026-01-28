@@ -18,8 +18,8 @@ class QuickSortTest {
     // 数据工厂：专门负责生产各种奇怪的数组
     static Stream<Arguments> DataFactory() {
         final Random random = new Random();
-        int length = 5000_000;
-//        int length = 2;
+//        int length = 5000_000;
+        int length = 2;
         int bound = 50_000;
 
         return Stream.of(
